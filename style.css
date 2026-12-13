@@ -4,16 +4,20 @@ model-response.glc-model {
   display: block;
   /* 余白を足しても幅が広がらないようにする（広がると左右にはみ出して切れる） */
   box-sizing: border-box !important;
+  /* 親が shrink-to-fit でも潰れないよう幅を明示する */
+  width: 100% !important;
   max-width: 100% !important;
-  padding-left: 80px !important;
+  min-width: 0 !important;
+  /* 狭い画面ではアイコン分の余白も縮める */
+  padding-left: clamp(44px, 16%, 80px) !important;
   margin-top: 8px;
 }
 .glc-avatar {
   position: absolute;
   left: 0;
   top: 0;
-  width: 68px;
-  height: 68px;
+  width: clamp(36px, 14%, 68px);
+  aspect-ratio: 1;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
@@ -22,7 +26,7 @@ model-response.glc-model {
   justify-content: center;
   z-index: 1;
 }
-.glc-avatar svg { width: 40px; height: 40px; }
+.glc-avatar svg { width: 60%; height: 60%; }
 .glc-name {
   font-size: 12px;
   color: #666;
@@ -39,8 +43,21 @@ model-response.glc-model message-content {
   border-radius: 4px 18px 18px 18px;
   padding: 10px 16px;
   width: fit-content;
+  /* 最小幅を確保して1文字ずつ折り返される崩れを防ぐ */
+  min-width: min(100%, 12em);
   max-width: 100%;
   box-sizing: border-box;
+}
+/* 表を含む応答では Gemini が .markdown に container-type: inline-size を付ける。
+   コンテナの内在幅は0扱いになり fit-content だと吹き出しが潰れるので、全幅にする */
+model-response.glc-model message-content:has(.horizontal-scroll-wrapper, table) {
+  width: 100%;
+}
+/* 同じ条件で Gemini は本文を max-width + 左右 auto 余白で中央寄せするので、左詰めに戻す */
+model-response.glc-model message-content:has(.horizontal-scroll-wrapper, table) > .markdown > * {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  max-width: none !important;
 }
 
 /* ===== ダークテーマ ===== */
